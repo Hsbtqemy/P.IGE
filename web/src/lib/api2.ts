@@ -562,6 +562,9 @@ export const v2 = {
 		request<{ calendar: CalendarInfo; sync: SyncResult | null }>('PATCH', `/api/v2/calendars/${id}`, input),
 	deleteCalendar: (id: string) => request<void>('DELETE', `/api/v2/calendars/${id}`),
 	syncCalendar: (id: string) => request<SyncResult>('POST', `/api/v2/calendars/${id}/sync`),
+	agendaFeed: () => request<{ url: string | null }>('GET', '/api/v2/agenda-feed'),
+	newAgendaFeed: () => request<{ url: string | null }>('POST', '/api/v2/agenda-feed'),
+	stopAgendaFeed: () => request<void>('DELETE', '/api/v2/agenda-feed'),
 	agenda: (start: string, days: number, tz: string) =>
 		request<AgendaEvent[]>('GET', `/api/v2/agenda?${q({ start, days, tz })}`),
 	noteEvent: (id: string, target: Target, tz: string) =>

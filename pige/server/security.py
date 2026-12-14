@@ -151,6 +151,20 @@ class AuthStore:
     def hash_of(session_id: str) -> str:
         return _hash(session_id)
 
+    # ------------------------------------------------------------ settings
+
+    def meta(self, key: str) -> str | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT value FROM meta WHERE key = ?", (key,)).fetchone()
+        return row["value"] if row is not None else None
+
+    def set_meta(self, key: str, value: str | None) -> None:
+        if value is None:
+            self._write("DELETE FROM meta WHERE key = ?", (key,))
+        else:
+            self._write("INSERT INTO meta(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                        (key, value))
+
     # ------------------------------------------------------------ passkeys
 
     def user_handle(self) -> bytes:
