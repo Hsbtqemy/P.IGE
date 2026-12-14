@@ -267,6 +267,22 @@ mot de passe. Le serveur relit chaque calendrier toutes les quinze minutes.
 - HTTPS seulement ; un mot de passe n'est jamais envoyé en clair, ni à un autre hôte en cas
   de redirection.
 
+### L'agenda de P.IGE dans Thunderbird (flux ICS)
+
+Dans l'autre sens : **Réglages › L'agenda de P.IGE dans Thunderbird › Créer l'adresse**
+donne une adresse `https://…/api/agenda-feed/<secret>/pige.ics`, à ajouter dans
+Thunderbird (*Nouvel agenda › Sur le réseau*) ou sur un téléphone. On y trouve les
+événements ajoutés dans l'Agenda et ce qui est noté à l'avance pour un jour (titre,
+heure, projet, « annulé » ; jamais le texte), en lecture seule.
+
+- L'adresse fait office de mot de passe : « Nouvelle adresse » invalide l'ancienne,
+  « Désactiver » coupe le flux. Elle est gardée chiffrée dans `auth.sqlite3` (même clé que
+  les calendriers : changer `PIGE_SESSION_SECRET` la désactive, il suffit d'en recréer une).
+- Le journal du serveur la masque (`/api/agenda-feed/.../pige.ics`). Pour Nginx, le bloc
+  `location /api/agenda-feed/` de `nginx-pige.conf` coupe le journal d'accès : à ajouter
+  si la configuration a été installée avant.
+- Sans `PIGE_PUBLIC_ORIGIN`, l'adresse affichée reprend celle du navigateur.
+
 ## Limites connues de la preuve de concept
 
 - Les sessions sont enregistrées côté serveur (`auth.sqlite3`) : « Se déconnecter » et

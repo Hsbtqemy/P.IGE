@@ -87,6 +87,16 @@ class Vault:
             ) from exc
         return Source(url=data["url"], username=data.get("username"), password=data.get("password"))
 
+    def seal_text(self, text: str) -> str:
+        return self._fernet.encrypt(text.encode("utf-8")).decode("ascii")
+
+    def open_text(self, sealed: str) -> str | None:
+        """The text, or None if the server's key changed since it was sealed."""
+        try:
+            return self._fernet.decrypt(sealed.encode("ascii")).decode("utf-8")
+        except (InvalidToken, ValueError):
+            return None
+
 
 # ---------------------------------------------------------------- addresses
 

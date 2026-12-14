@@ -29,6 +29,7 @@ from pige.server.api_code import build_code_router
 from pige.server.code import CodeJournal, github_fetcher
 from pige.server.agenda import Agenda, Vault
 from pige.server.api_agenda import build_agenda_router
+from pige.server.feed import build_feed_router, mask_feed_secret_in_logs
 from pige.server.auth import LoginThrottle, SessionSigner, verify_api_token, verify_password
 from pige.server.config import Settings
 from pige.server.security import AUTH_FILE_NAME, AuthStore, device_label
@@ -314,6 +315,10 @@ def create_app(
     app.include_router(
         build_agenda_router(model_store, agenda, vault, settings.timezone, require_auth, require_session)
     )
+    app.include_router(
+        build_feed_router(model_store, auth_store, vault, settings.timezone, settings.public_origin, require_session)
+    )
+    mask_feed_secret_in_logs()
     code_journal = CodeJournal(model_store, ZoneInfo(settings.timezone), github_fetcher(settings.github_token))
     app.state.code_journal = code_journal
     app.include_router(
