@@ -234,10 +234,21 @@ EXPORT = {
 }
 
 
-def test_reading_the_pilote_export_instead_of_the_api(app):
+def test_reading_the_pilote_export_instead_of_the_api(app, monkeypatch):
     from datetime import datetime, timezone
 
+    import pige.server.code as code
     from pige.server.code import normalize_export, parse_export
+
+    class OnTheDayOfTheExport(datetime):
+        """Linking the project reads the export at once, at « now »: pinned to the export's own day,
+        or that first reading (and the later one) would leave its commits out of the window."""
+
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, 10, 21, 18, 0, tzinfo=timezone.utc).astimezone(tz)
+
+    monkeypatch.setattr(code, "datetime", OnTheDayOfTheExport)
 
     assert normalize_export("https://moi.github.io/depot/") == "https://moi.github.io/depot/journal.json"
     assert normalize_export("https://moi.github.io/depot/journal.json") == "https://moi.github.io/depot/journal.json"
